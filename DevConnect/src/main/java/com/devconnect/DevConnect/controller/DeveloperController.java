@@ -1,6 +1,8 @@
 package com.devconnect.DevConnect.controller;
 
 import com.devconnect.DevConnect.model.Developer;
+import com.devconnect.DevConnect.service.DeveloperService;
+import com.devconnect.DevConnect.service.Impl.DeveloperServiceImpl;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -9,58 +11,37 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
+@RequestMapping("/api/v1/developers")
 @RestController
 public class DeveloperController {
 
-    // ─── In-Memory Storage ────────────────────────────────────────
-    // ConcurrentHashMap is thread-safe — safe for concurrent requests
-    // AtomicLong is thread-safe for ID generation
-    // WARNING: All data is lost when the server restarts!
-    private final Map<Long, Developer> developerStore = new ConcurrentHashMap<>();
-    private final AtomicLong counter = new AtomicLong(1);
+    DeveloperService developerService;
 
-    @GetMapping("/api/v1/developers")
+    public DeveloperController(DeveloperService developerService) {
+        this.developerService = developerService;
+    }
+
+    @GetMapping
     public List<Developer> getDevelopers() {
-        return new ArrayList<>(developerStore.values());
+        return developerService.getAllDevelopers();
     }
 
-    @GetMapping("/api/v1/developers/{id}")
+    @GetMapping("/{id}")
     public Developer getDeveloper(@PathVariable Long id) {
-        if(!developerStore.containsKey(id)) {
-            return new Developer();
-        }
-
-        return developerStore.get(id);
+        return developerService.getDeveloperById(id);
     }
 
-    @GetMapping("/api/v1/developers/search")
+    @GetMapping("/search")
     public List<Developer> getDeveloperBySkill(
             @RequestParam String skill,
             @RequestParam(required = false) String name,
             @RequestParam(defaultValue = "10") int count) {
-        List<Developer> developersWithSkill = new ArrayList<>();
 
-        for(Developer developer : developerStore.values()) {
-            if(developer.getSkills().contains(skill)) {
-                developersWithSkill.add(developer);
-            }
-        }
-        return developersWithSkill;
+        return developerService.getDevelopersBySkill(skill);
     }
 
-    @PostMapping("/api/v1/developers")
+    @PostMapping
     public Developer createDeveloper(@RequestBody Developer developer) {
-        developer.setId(counter.getAndIncrement());
-        if(developer.getId() > 3) {
-            developer.addSkill("React");
-            developer.addSkill("Java");
-        }
-        developer.addSkill("JavaScript");
-        developer.addSkill("Python");
-        developer.addSkill("Numpy");
-        developerStore.put(developer.getId(), developer);
-
-
-        return developer;
+        return developerService.createDeveloper(developer);
     }
 }
