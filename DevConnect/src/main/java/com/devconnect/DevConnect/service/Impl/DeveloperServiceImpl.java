@@ -74,11 +74,21 @@ public class DeveloperServiceImpl implements DeveloperService {
 
     @Override
     public Developer getDeveloperByEmail(String email) {
+        for (Developer developer : developerStore.values()) {
+            if(developer.getEmail().equals(email)) {
+                return developer;
+            }
+        }
         return null;
     }
 
     @Override
     public Developer getDeveloperByPhone(String phoneNo) {
+        for (Developer developer : developerStore.values()) {
+            if(developer.getPhoneNumber().equals(phoneNo)) {
+                return developer;
+            }
+        }
         return null;
     }
 
