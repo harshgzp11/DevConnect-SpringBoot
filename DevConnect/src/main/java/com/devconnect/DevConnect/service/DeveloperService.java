@@ -18,6 +18,10 @@ public interface DeveloperService {
 
     public Developer createDeveloper(Developer newDeveloper);
 
+    public Developer getDeveloperByEmail(String email);
+
+    public Developer getDeveloperByPhone(String phoneNo);
+
 
 
 

@@ -52,6 +52,12 @@ public class DeveloperServiceImpl implements DeveloperService {
 
     @Override
     public Developer createDeveloper(Developer newDeveloper) {
+
+        if (getDeveloperByEmail(newDeveloper.getEmail()) != null ||
+        getDeveloperByPhone(newDeveloper.getPhoneNumber()) != null) {
+            return null;
+        }
+
         newDeveloper.setId(counter.getAndIncrement());
         if(newDeveloper.getId() > 3) {
             newDeveloper.addSkill("React");
@@ -64,6 +70,16 @@ public class DeveloperServiceImpl implements DeveloperService {
 
 
         return newDeveloper;
+    }
+
+    @Override
+    public Developer getDeveloperByEmail(String email) {
+        return null;
+    }
+
+    @Override
+    public Developer getDeveloperByPhone(String phoneNo) {
+        return null;
     }
 
 }
