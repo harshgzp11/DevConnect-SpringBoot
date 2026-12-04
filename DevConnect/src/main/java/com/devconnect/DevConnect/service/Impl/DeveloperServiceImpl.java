@@ -2,7 +2,6 @@ package com.devconnect.DevConnect.service.Impl;
 
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.service.DeveloperService;
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -58,15 +57,15 @@ public class DeveloperServiceImpl implements DeveloperService {
             return null;
         }
 
-        newDeveloper.setId(counter.getAndIncrement());
-        if(newDeveloper.getId() > 3) {
+        newDeveloper.setDeveloperId(counter.getAndIncrement());
+        if(newDeveloper.getDeveloperId() > 3) {
             newDeveloper.addSkill("React");
             newDeveloper.addSkill("Java");
         }
         newDeveloper.addSkill("JavaScript");
         newDeveloper.addSkill("Python");
         newDeveloper.addSkill("Numpy");
-        developerStore.put(newDeveloper.getId(), newDeveloper);
+        developerStore.put(newDeveloper.getDeveloperId(), newDeveloper);
 
 
         return newDeveloper;
