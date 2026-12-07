@@ -2,44 +2,57 @@ package com.devconnect.DevConnect.controller;
 
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.service.DeveloperService;
-import com.devconnect.DevConnect.service.Impl.DeveloperServiceImpl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.Optional;
 
 @RequestMapping("/api/v1/developers")
 @RestController
 public class DeveloperController {
 
-    DeveloperService developerService;
+    private final DeveloperService developerService;
 
     public DeveloperController(DeveloperService developerService) {
         this.developerService = developerService;
     }
 
     @GetMapping
-    public List<Developer> getDevelopers() {
-        return developerService.getAllDevelopers();
+    public ResponseEntity<List<Developer>> getDevelopers() {
+        List<Developer> allDevelopers = developerService.getAllDevelopers();
+
+        if(allDevelopers == null || allDevelopers.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(allDevelopers);
     }
 
-    @GetMapping("/{id}")
-    public Developer getDeveloper(@PathVariable Long id) {
-        return developerService.getDeveloperById(id);
+    @GetMapping("/{developerId}")
+    public ResponseEntity<Developer> getDeveloperById(@PathVariable Long developerId) {
+        Optional<Developer> developer = developerService.getDeveloperById(developerId);
+
+        if(developer.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(developer.get());
     }
 
     @GetMapping("/search")
-    public List<Developer> getDeveloperBySkill(
+    public ResponseEntity<List<Developer>> getDeveloperBySkill(
             @RequestParam String skill,
             @RequestParam(required = false) String name,
             @RequestParam(defaultValue = "10") int count) {
 
-        return developerService.getDevelopersBySkill(skill);
+        List<Developer> developers = developerService.getDevelopersBySkill(skill);
+        if(developers == null || developers.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(developers);
     }
 
     @PostMapping
