@@ -4,9 +4,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
-import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.ForeignKey;
@@ -14,6 +12,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
@@ -43,13 +43,15 @@ public class Developer {
     @Column(name = "bio", nullable = false)
     private String bio;
 
-    @ElementCollection(fetch = FetchType.LAZY)
-    @CollectionTable(
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
         name = "developer_skills",
-        joinColumns = @JoinColumn(name = "id", referencedColumnName = "developer_id"),
-        foreignKey = @ForeignKey(name = "developer_skills_developer_fk")
+        joinColumns = @JoinColumn(name = "developer_id", referencedColumnName = "developer_id"),
+        inverseJoinColumns = @JoinColumn(name = "skill_id", referencedColumnName = "skill_id"),
+        foreignKey = @ForeignKey(name = "developer_skills_developer_fk"),
+        inverseForeignKey = @ForeignKey(name = "developer_skills_skill_fk")
     )
-    private List<String> skills;
+    private List<Skill> skills = new ArrayList<>();
 
     @Column(name = "linkedin_url")
     private String linkedInURL;
@@ -122,26 +124,36 @@ public class Developer {
     public void setBio(String bio) {
         this.bio = bio;
     }
-    public List<String> getSkills() {
+    public List<Skill> getSkills() {
         return skills;
     }
-//    public void setSkills(List<String> skills) {
-//        this.skills = skills;
-//    }
 
-    public void addSkills(List<String> skills) {
-        if(this.skills == null) {
-            this.skills = new ArrayList<>();
-        }
-
-        this.skills.addAll(skills);
+    public void setSkills(List<Skill> skills) {
+        this.skills = skills;
     }
 
-    public void addSkill(String skill) {
-        if(this.skills == null) {
+    public void addSkills(List<Skill> skills) {
+        if (skills == null) {
+            return;
+        }
+        if (this.skills == null) {
             this.skills = new ArrayList<>();
         }
-        this.skills.add(skill);
+        for (Skill skill : skills) {
+            addSkill(skill);
+        }
+    }
+
+    public void addSkill(Skill skill) {
+        if (skill == null) {
+            return;
+        }
+        if (this.skills == null) {
+            this.skills = new ArrayList<>();
+        }
+        if (!this.skills.contains(skill)) {
+            this.skills.add(skill);
+        }
     }
 
     public String getLinkedInURL() {

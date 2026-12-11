@@ -1,19 +1,46 @@
 package com.devconnect.DevConnect.model;
 
+import jakarta.persistence.*;
 import java.time.LocalDateTime;
-import java.util.List;
+import java.util.*;
 
+
+@Entity
+@Table(name = "projects")
 public class Project {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "project_id")
     private Long projectId;
+
+    @Column(name = "project_title", nullable = false)
     private String projectTitle;
+
+    @Column(name = "description", nullable = false)
     private String description;
-    private List<String> skills;
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+        name = "project_tech_stack",
+        joinColumns = @JoinColumn(name = "project_id"),
+        inverseJoinColumns = @JoinColumn(name = "skill_id")
+    )
+    private List<Skill> techStack = new ArrayList<>();
+
     private Long ownerId;
     private String githubUrl;
     private List<Long> members;
     private LocalDateTime createdAt;
 
+    public Project() {}
+
+    @PrePersist
+    protected void onCreate() {
+        if (this.createdAt == null) {
+            this.createdAt = LocalDateTime.now();
+        }
+    }
 
     public Long getProjectId() {
         return projectId;
@@ -39,12 +66,12 @@ public class Project {
         this.description = description;
     }
 
-    public List<String> getSkills() {
-        return skills;
+    public List<Skill> getTechStack() {
+        return techStack;
     }
 
-    public void setSkills(List<String> skills) {
-        this.skills = skills;
+    public void setTechStack(List<Skill> techStack) {
+        this.techStack = techStack;
     }
 
     public Long getOwnerId() {
