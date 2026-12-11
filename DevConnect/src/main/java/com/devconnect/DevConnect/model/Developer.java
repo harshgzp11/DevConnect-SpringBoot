@@ -59,6 +59,9 @@ public class Developer {
     @Column(name = "github_url")
     private String gitHubURL;
 
+    @Column(name = "years_of_experience")
+    private Double yearsOfExperience;
+
     @Column(name = "created_at", 
             nullable = false,
             updatable = false)
@@ -182,5 +185,17 @@ public class Developer {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public Double getYearsOfExperience() {
+        return yearsOfExperience;
+    }
+
+    public void setYearsOfExperience(Double yearsOfExperience) {
+        this.yearsOfExperience = yearsOfExperience;
+    }
+
+    public int getActiveProjectCount() {
+        return 0;
     }
 }

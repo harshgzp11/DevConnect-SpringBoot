@@ -1,7 +1,7 @@
 package com.devconnect.DevConnect.controller;
 
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequestDTO;
-import com.devconnect.DevConnect.dto.developer.DeveloperResponse;
+import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.service.DeveloperService;
 import jakarta.validation.Valid;
@@ -59,10 +59,10 @@ public class DeveloperController {
     }
 
     @PostMapping
-    public ResponseEntity<DeveloperResponse> createDeveloper(
+    public ResponseEntity<DeveloperResponseDTO> createDeveloper(
             @Valid @RequestBody CreateDeveloperRequestDTO createDeveloperRequestDTO) {
 
-        DeveloperResponse response = developerService.createDeveloper(createDeveloperRequestDTO);
+        DeveloperResponseDTO response = developerService.createDeveloper(createDeveloperRequestDTO);
 
         if(response == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
