@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -14,6 +15,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
@@ -70,6 +72,14 @@ public class Developer {
     @Column(name = "updated_at",
             nullable = false)
     private LocalDateTime updatedAt;
+
+    @OneToMany(mappedBy = "developer", fetch = FetchType.LAZY)
+    @JsonIgnore
+    private List<ProjectMember> projectsEnrolled = new ArrayList<>();
+
+    @OneToMany(mappedBy = "owner", fetch = FetchType.LAZY)
+    @JsonIgnore
+    private List<Project> projectsOwned = new ArrayList<>();
 
     @PrePersist
     protected void onCreate() {
@@ -187,6 +197,22 @@ public class Developer {
         this.updatedAt = updatedAt;
     }
 
+    public List<ProjectMember> getProjectsEnrolled() {
+        return projectsEnrolled;
+    }
+
+    public void setProjectsEnrolled(List<ProjectMember> projectsEnrolled) {
+        this.projectsEnrolled = projectsEnrolled;
+    }
+
+    public List<Project> getProjectsOwned() {
+        return projectsOwned;
+    }
+
+    public void setProjectsOwned(List<Project> projectsOwned) {
+        this.projectsOwned = projectsOwned;
+    }
+
     public Double getYearsOfExperience() {
         return yearsOfExperience;
     }
@@ -196,6 +222,6 @@ public class Developer {
     }
 
     public int getActiveProjectCount() {
-        return 0;
+        return projectsOwned == null ? 0 : projectsOwned.size();
     }
 }

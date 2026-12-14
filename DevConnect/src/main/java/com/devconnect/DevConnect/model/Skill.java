@@ -22,15 +22,19 @@ public class Skill {
     @Column(name = "skill_id")
     private Long id;
 
-    @Column(name = "name", nullable = false, unique = true)
+    @Column(name = "name", nullable = false, unique = true, length = 100)
     private String name;
 
-    @Column(name = "category")
+    @Column(name = "category", length = 100)
     private String category;
 
     @JsonIgnore
     @ManyToMany(mappedBy = "skills")
     private List<Developer> developers = new ArrayList<>();
+
+    @JsonIgnore
+    @ManyToMany(mappedBy = "techStack")
+    private List<Project> projects = new ArrayList<>();
 
     public Skill() {}
 
@@ -73,6 +77,14 @@ public class Skill {
 
     public void setDevelopers(List<Developer> developers) {
         this.developers = developers;
+    }
+
+    public List<Project> getProjects() {
+        return projects;
+    }
+
+    public void setProjects(List<Project> projects) {
+        this.projects = projects;
     }
 
     @Override

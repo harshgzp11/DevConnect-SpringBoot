@@ -2,16 +2,16 @@ package com.devconnect.DevConnect.service.Impl;
 
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequestDTO;
 import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
-import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
+import com.devconnect.DevConnect.exception.ResourceNotFoundException;
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.model.Skill;
 import com.devconnect.DevConnect.repository.DeveloperRepository;
 import com.devconnect.DevConnect.repository.SkillRepository;
 import com.devconnect.DevConnect.service.DeveloperService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class DeveloperServiceImpl implements DeveloperService {
@@ -31,8 +31,14 @@ public class DeveloperServiceImpl implements DeveloperService {
     }
 
     @Override
-    public Optional<Developer> getDeveloperById(Long developerId) {
-        return developerRepository.findById(developerId);
+    @Transactional(readOnly = true)
+    public DeveloperResponseDTO getDeveloperById(Long developerId) {
+        Developer developer = developerRepository.findById(developerId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Developer", "id", developerId
+                ));
+
+        return DeveloperResponseDTO.from(developer);
     }
 
     @Override

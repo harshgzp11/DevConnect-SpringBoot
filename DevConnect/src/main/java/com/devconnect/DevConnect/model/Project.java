@@ -1,5 +1,6 @@
 package com.devconnect.DevConnect.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -28,9 +29,18 @@ public class Project {
     )
     private List<Skill> techStack = new ArrayList<>();
 
-    private Long ownerId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "owner_id", nullable = false)
+    private Developer owner;
+
+    @Column(name = "github_url")
     private String githubUrl;
-    private List<Long> members;
+
+    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL)
+    @JsonIgnore
+    private List<ProjectMember> members = new ArrayList<>();
+
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     public Project() {}
@@ -74,12 +84,12 @@ public class Project {
         this.techStack = techStack;
     }
 
-    public Long getOwnerId() {
-        return ownerId;
+    public Developer getOwner() {
+        return owner;
     }
 
-    public void setOwnerId(Long ownerId) {
-        this.ownerId = ownerId;
+    public void setOwner(Developer owner) {
+        this.owner = owner;
     }
 
     public String getGithubUrl() {
@@ -90,12 +100,18 @@ public class Project {
         this.githubUrl = githubUrl;
     }
 
-    public List<Long> getMembers() {
+    public List<ProjectMember> getMembers() {
         return members;
     }
 
-    public void setMembers(List<Long> members) {
-        this.members = members;
+    public void addMembers(List<ProjectMember> members) {
+        if (members == null || members.isEmpty()) {
+            return;
+        }
+        if (this.members == null) {
+            this.members = new ArrayList<>();
+        }
+        this.members.addAll(members);
     }
 
     public LocalDateTime getCreatedAt() {
