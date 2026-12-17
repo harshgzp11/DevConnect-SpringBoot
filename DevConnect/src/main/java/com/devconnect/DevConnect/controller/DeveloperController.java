@@ -2,7 +2,8 @@ package com.devconnect.DevConnect.controller;
 
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequestDTO;
 import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
-import com.devconnect.DevConnect.model.Developer;
+import com.devconnect.DevConnect.dto.developer.PatchDeveloperRequestDTO;
+import com.devconnect.DevConnect.dto.developer.UpdateDeveloperRequestDTO;
 import com.devconnect.DevConnect.service.DeveloperService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -15,53 +16,53 @@ import java.util.List;
 @RestController
 public class DeveloperController {
 
-    private final DeveloperService developerService;
+    DeveloperService developerService;
 
     public DeveloperController(DeveloperService developerService) {
         this.developerService = developerService;
     }
 
     @GetMapping
-    public ResponseEntity<List<Developer>> getDevelopers() {
-        List<Developer> allDevelopers = developerService.getAllDevelopers();
-
-        if(allDevelopers == null || allDevelopers.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-
-        return ResponseEntity.ok(allDevelopers);
+    public ResponseEntity<List<DeveloperResponseDTO>> getDevelopers() {
+        return ResponseEntity.ok(developerService.getAllDevelopers());
     }
 
-    @GetMapping("/{developerId}")
-    public ResponseEntity<DeveloperResponseDTO> getDeveloperById(@PathVariable Long developerId) {
-        DeveloperResponseDTO developer = developerService.getDeveloperById(developerId);
-        return ResponseEntity.ok(developer);
+    @GetMapping("/{id}")
+    public ResponseEntity<DeveloperResponseDTO> getDeveloperById(@PathVariable Long id) {
+        return ResponseEntity.ok(developerService.getDeveloperById(id));
     }
 
+    /**
+     * Searches developers by skill name (case-insensitive).
+     * Optional query parameters {@code name} and {@code count} are preserved from the
+     * classroom @RequestParam example and are not used to filter or paginate results.
+     */
     @GetMapping("/search")
-    public ResponseEntity<List<Developer>> getDeveloperBySkill(
+    public ResponseEntity<List<DeveloperResponseDTO>> getDeveloperBySkill(
             @RequestParam String skill,
             @RequestParam(required = false) String name,
             @RequestParam(defaultValue = "10") int count) {
-
-        List<Developer> developers = developerService.getDevelopersBySkill(skill);
-        if(developers == null || developers.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-
-        return ResponseEntity.ok(developers);
+        return ResponseEntity.ok(developerService.getDevelopersBySkill(skill));
     }
 
     @PostMapping
     public ResponseEntity<DeveloperResponseDTO> createDeveloper(
             @Valid @RequestBody CreateDeveloperRequestDTO createDeveloperRequestDTO) {
-
         DeveloperResponseDTO response = developerService.createDeveloper(createDeveloperRequestDTO);
-
-        if(response == null) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).build();
-        }
-
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<DeveloperResponseDTO> replaceDeveloper(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateDeveloperRequestDTO updateDeveloperRequestDTO) {
+        return ResponseEntity.ok(developerService.replaceDeveloper(id, updateDeveloperRequestDTO));
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<DeveloperResponseDTO> updateDeveloper(
+            @PathVariable Long id,
+            @Valid @RequestBody PatchDeveloperRequestDTO patchDeveloperRequestDTO) {
+        return ResponseEntity.ok(developerService.updateDeveloper(id, patchDeveloperRequestDTO));
     }
 }

@@ -6,11 +6,11 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(
-    name = "project_members",
-    uniqueConstraints = @UniqueConstraint(
-        columnNames = {"developer_id", "project_id"},
-        name = "developer_project_uc"
-    )
+        name = "project_members",
+        uniqueConstraints = @UniqueConstraint(
+                columnNames = {"developer_id", "project_id"},
+                name = "developer_project_uc"
+        )
 )
 public class ProjectMember {
 
@@ -21,6 +21,7 @@ public class ProjectMember {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "developer_id", nullable = false)
     private Developer developer;
+
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "project_id", nullable = false)
@@ -33,20 +34,17 @@ public class ProjectMember {
     @Column(name = "joined_at", nullable = false, updatable = false)
     private LocalDateTime joinedAt;
 
+    @PrePersist
+    protected void onCreate() {
+        this.joinedAt = LocalDateTime.now();
+    }
+
     public ProjectMember() {}
 
     public ProjectMember(Developer developer, Project project, ProjectMemberRole role) {
         this.developer = developer;
         this.project = project;
         this.role = role;
-        this.joinedAt = LocalDateTime.now();
-    }
-
-    @PrePersist
-    protected void onCreate() {
-        if (this.joinedAt == null) {
-            this.joinedAt = LocalDateTime.now();
-        }
     }
 
     public Long getId() {
@@ -83,9 +81,5 @@ public class ProjectMember {
 
     public LocalDateTime getJoinedAt() {
         return joinedAt;
-    }
-
-    public void setJoinedAt(LocalDateTime joinedAt) {
-        this.joinedAt = joinedAt;
     }
 }

@@ -16,6 +16,7 @@ public class ResourceNotFoundException extends RuntimeException {
      */
     private final String fieldName;
 
+
     /**
      * The value of the field that was searched (e.g., 999, "alice@example.com").
      */
@@ -29,6 +30,7 @@ public class ResourceNotFoundException extends RuntimeException {
         this.fieldName = fieldName;
         this.fieldValue = fieldValue;
     }
+
 
     public String getResourceName() {
         return resourceName;

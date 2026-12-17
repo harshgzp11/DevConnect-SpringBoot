@@ -27,6 +27,7 @@ public class ErrorResponseDTO {
      */
     private String message;
 
+
     /**
      * The request path that triggered the error (e.g., "/api/developers/42").
      * Helps the frontend engineer correlate an error response with a specific API call.
@@ -34,7 +35,7 @@ public class ErrorResponseDTO {
     private String path;
 
     /**
-     * The timestamp when the error occurred.
+     * The UTC timestamp when the error occurred.
      */
     private LocalDateTime timestamp;
 
@@ -46,6 +47,7 @@ public class ErrorResponseDTO {
      * Example: { "name": "Name is required", "email": "Must be a valid email" }
      */
     private Map<String, String> errors;
+
 
     /**
      * Constructor for most error types (no field-level errors).
@@ -71,27 +73,4 @@ public class ErrorResponseDTO {
         this.errors = errors;
     }
 
-    public int getStatus() {
-        return status;
-    }
-
-    public String getError() {
-        return error;
-    }
-
-    public String getMessage() {
-        return message;
-    }
-
-    public String getPath() {
-        return path;
-    }
-
-    public LocalDateTime getTimestamp() {
-        return timestamp;
-    }
-
-    public Map<String, String> getErrors() {
-        return errors;
-    }
 }

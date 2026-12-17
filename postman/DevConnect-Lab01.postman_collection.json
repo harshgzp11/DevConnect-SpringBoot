@@ -1,0 +1,246 @@
+{
+  "info": {
+    "_postman_id": "a7f9c3e2-8b14-4d5e-9a21-6c4e1b0f9201",
+    "name": "DevConnect Lab 01 API",
+    "description": "Spring Boot Lab 01 Postman collection (Group A). Set javaSkillId and springBootSkillId from your PostgreSQL skills table before running; Create Developer and Create Project capture developerId and projectId automatically.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "developerId", "value": "" },
+    { "key": "projectId", "value": "" },
+    { "key": "javaSkillId", "value": "" },
+    { "key": "springBootSkillId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Developers",
+      "item": [
+        {
+          "name": "Create Developer",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+            "pm.collectionVariables.set('developerId', pm.response.json().id);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alice Verma\",\n  \"email\": \"alice.postman@devconnect.io\",\n  \"phoneNumber\": \"+919870000001\",\n  \"bio\": \"Backend Java and Spring Boot engineer\",\n  \"githubUrl\": \"https://github.com/aliceverma\",\n  \"linkedInUrl\": \"https://linkedin.com/in/aliceverma\",\n  \"yearsOfExperience\": 4.5,\n  \"skillIds\": [{{javaSkillId}}, {{springBootSkillId}}]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/developers"
+          }
+        },
+        {
+          "name": "List Developers",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+            "pm.test('Body is array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/developers" }
+        },
+        {
+          "name": "Get Developer By ID",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/developers/{{developerId}}" }
+        },
+        {
+          "name": "Full Update Developer",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+            "pm.test('Name updated', () => pm.expect(pm.response.json().name).to.eql('Alice Verma Updated'));"
+          ] } }],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alice Verma Updated\",\n  \"email\": \"alice.postman@devconnect.io\",\n  \"phoneNumber\": \"+919870000001\",\n  \"bio\": \"Full-stack Java and Spring Boot engineer\",\n  \"githubUrl\": \"https://github.com/aliceverma-dev\",\n  \"linkedInUrl\": null,\n  \"yearsOfExperience\": 5.0,\n  \"skillIds\": [{{javaSkillId}}, {{springBootSkillId}}]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/developers/{{developerId}}"
+          }
+        },
+        {
+          "name": "Partial Update Developer",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+            "const json = pm.response.json();",
+            "pm.test('Bio updated', () => pm.expect(json.bio).to.eql('Senior Java and Spring Boot engineer'));",
+            "pm.test('Omitted name preserved', () => pm.expect(json.name).to.eql('Alice Verma Updated'));"
+          ] } }],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bio\": \"Senior Java and Spring Boot engineer\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/developers/{{developerId}}"
+          }
+        },
+        {
+          "name": "Search Developers By Skill",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+            "pm.test('Has match', () => pm.expect(pm.response.json().length).to.be.above(0));"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/developers/search?skill=java" }
+        }
+      ]
+    },
+    {
+      "name": "Projects",
+      "item": [
+        {
+          "name": "Create Project",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+            "pm.collectionVariables.set('projectId', pm.response.json().id);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectTitle\": \"DevConnect API\",\n  \"description\": \"Spring Boot REST API for connecting developers\",\n  \"ownerId\": {{developerId}},\n  \"githubUrl\": \"https://github.com/aliceverma/devconnect-api\",\n  \"techStackIds\": [{{javaSkillId}}, {{springBootSkillId}}]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/projects"
+          }
+        },
+        {
+          "name": "List Projects",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+            "pm.test('Body is array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/projects" }
+        },
+        {
+          "name": "Get Project By ID",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/projects/{{projectId}}" }
+        },
+        {
+          "name": "Full Update Project",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+            "pm.test('Title updated', () => pm.expect(pm.response.json().projectTitle).to.eql('DevConnect Platform'));"
+          ] } }],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectTitle\": \"DevConnect Platform\",\n  \"description\": \"Developer collaboration platform\",\n  \"ownerId\": {{developerId}},\n  \"githubUrl\": \"https://github.com/aliceverma/devconnect-platform\",\n  \"techStackIds\": [{{javaSkillId}}, {{springBootSkillId}}]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/projects/{{projectId}}"
+          }
+        },
+        {
+          "name": "Partial Update Project",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+            "const json = pm.response.json();",
+            "pm.test('Description updated', () => pm.expect(json.description).to.eql('Patched platform description'));",
+            "pm.test('Omitted title preserved', () => pm.expect(json.projectTitle).to.eql('DevConnect Platform'));"
+          ] } }],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Patched platform description\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/projects/{{projectId}}"
+          }
+        },
+        {
+          "name": "Search Projects By Skill",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+            "pm.test('Has match', () => pm.expect(pm.response.json().length).to.be.above(0));"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/projects/search?skill=spring%20boot" }
+        },
+        {
+          "name": "Get Projects By Developer ID",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+            "pm.test('Has project', () => pm.expect(pm.response.json().length).to.be.above(0));"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/projects/developers/{{developerId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Error and Edge Cases",
+      "item": [
+        {
+          "name": "Search Developers - Nonmatching",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+            "pm.test('Empty array', () => pm.expect(pm.response.json()).to.eql([]));"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/developers/search?skill=Fortran" }
+        },
+        {
+          "name": "Search Projects - Nonmatching",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+            "pm.test('Empty array', () => pm.expect(pm.response.json()).to.eql([]));"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/projects/search?skill=Cobol" }
+        },
+        {
+          "name": "Unknown Developer ID",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status is 404', () => pm.response.to.have.status(404));"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/developers/99999999" }
+        },
+        {
+          "name": "Unknown Project ID",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status is 404', () => pm.response.to.have.status(404));"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/projects/99999999" }
+        },
+        {
+          "name": "Duplicate Email Conflict",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status is 409', () => pm.response.to.have.status(409));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Email Duplicate\",\n  \"email\": \"alice.postman@devconnect.io\",\n  \"phoneNumber\": \"+919870000099\",\n  \"bio\": \"Duplicate email check\",\n  \"yearsOfExperience\": 2.0\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/developers"
+          }
+        },
+        {
+          "name": "Duplicate Phone Conflict",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status is 409', () => pm.response.to.have.status(409));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Phone Duplicate\",\n  \"email\": \"unique.postman@devconnect.io\",\n  \"phoneNumber\": \"+919870000001\",\n  \"bio\": \"Duplicate phone check\",\n  \"yearsOfExperience\": 2.0\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/developers"
+          }
+        }
+      ]
+    }
+  ]
+}

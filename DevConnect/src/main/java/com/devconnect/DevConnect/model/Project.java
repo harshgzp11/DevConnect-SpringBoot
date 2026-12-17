@@ -2,9 +2,10 @@ package com.devconnect.DevConnect.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
-import java.time.LocalDateTime;
-import java.util.*;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "projects")
@@ -12,7 +13,6 @@ public class Project {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "project_id")
     private Long projectId;
 
     @Column(name = "project_title", nullable = false)
@@ -23,9 +23,9 @@ public class Project {
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
-        name = "project_tech_stack",
-        joinColumns = @JoinColumn(name = "project_id"),
-        inverseJoinColumns = @JoinColumn(name = "skill_id")
+            name = "project_tech_stack",
+            joinColumns = @JoinColumn(name = "project_id"),
+            inverseJoinColumns = @JoinColumn(name = "skill_id")
     )
     private List<Skill> techStack = new ArrayList<>();
 
@@ -43,14 +43,13 @@ public class Project {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    public Project() {}
-
     @PrePersist
     protected void onCreate() {
-        if (this.createdAt == null) {
-            this.createdAt = LocalDateTime.now();
-        }
+        this.createdAt = LocalDateTime.now();
     }
+
+
+    public Project() {}
 
     public Long getProjectId() {
         return projectId;
@@ -81,7 +80,14 @@ public class Project {
     }
 
     public void setTechStack(List<Skill> techStack) {
-        this.techStack = techStack;
+        if (this.techStack == null) {
+            this.techStack = new ArrayList<>();
+        } else {
+            this.techStack.clear();
+        }
+        if (techStack != null) {
+            this.techStack.addAll(techStack);
+        }
     }
 
     public Developer getOwner() {
@@ -105,10 +111,11 @@ public class Project {
     }
 
     public void addMembers(List<ProjectMember> members) {
-        if (members == null || members.isEmpty()) {
+        if(members == null || members.isEmpty()){
             return;
         }
-        if (this.members == null) {
+
+        if(this.members == null){
             this.members = new ArrayList<>();
         }
         this.members.addAll(members);

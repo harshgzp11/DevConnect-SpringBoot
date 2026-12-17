@@ -3,7 +3,6 @@ package com.devconnect.DevConnect.model;
 import jakarta.persistence.Embeddable;
 
 import java.io.Serializable;
-import java.util.Objects;
 
 @Embeddable
 public class DeveloperPrimaryKey implements Serializable {
@@ -31,17 +30,5 @@ public class DeveloperPrimaryKey implements Serializable {
 
     public void setPhoneNumber(String phoneNumber) {
         this.phoneNumber = phoneNumber;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof DeveloperPrimaryKey that)) return false;
-        return Objects.equals(email, that.email) && Objects.equals(phoneNumber, that.phoneNumber);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(email, phoneNumber);
     }
 }
