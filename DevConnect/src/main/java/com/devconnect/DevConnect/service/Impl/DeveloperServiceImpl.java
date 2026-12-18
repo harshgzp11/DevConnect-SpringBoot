@@ -1,17 +1,22 @@
 package com.devconnect.DevConnect.service.Impl;
 
+import com.devconnect.DevConnect.dto.PageResponseDTO;
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequestDTO;
 import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
 import com.devconnect.DevConnect.dto.developer.PatchDeveloperRequestDTO;
 import com.devconnect.DevConnect.dto.developer.UpdateDeveloperRequestDTO;
 import com.devconnect.DevConnect.exception.BadRequestException;
-import com.devconnect.DevConnect.exception.ConflictException;
+import com.devconnect.DevConnect.exception.DuplicateResourceException;
 import com.devconnect.DevConnect.exception.ResourceNotFoundException;
 import com.devconnect.DevConnect.model.Developer;
 import com.devconnect.DevConnect.model.Skill;
 import com.devconnect.DevConnect.repository.DeveloperRepository;
 import com.devconnect.DevConnect.repository.SkillRepository;
 import com.devconnect.DevConnect.service.DeveloperService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +25,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 @Service
@@ -37,8 +43,26 @@ public class DeveloperServiceImpl implements DeveloperService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<DeveloperResponseDTO> getAllDevelopers() {
-        return mapToResponseDTOList(developerRepository.findAll());
+    public PageResponseDTO<DeveloperResponseDTO> getAllDevelopers(
+            int page,
+            int size,
+            String sortBy,
+            String order
+    ) {
+        if (sortBy == null || sortBy.isBlank()) {
+            throw new BadRequestException("sortBy must not be blank");
+        }
+        String resolvedSortBy = "id".equals(sortBy) ? "developerId" : sortBy;
+
+        Sort sort = "ASC".equalsIgnoreCase(order)
+                ? Sort.by(resolvedSortBy).ascending()
+                : Sort.by(resolvedSortBy).descending();
+
+        Pageable pageable = PageRequest.of(page, size, sort);
+        Page<Developer> developerPage = developerRepository.findAll(pageable);
+        Page<DeveloperResponseDTO> responsePage = developerPage.map(DeveloperResponseDTO::from);
+
+        return PageResponseDTO.from(responsePage);
     }
 
     @Override
@@ -64,8 +88,14 @@ public class DeveloperServiceImpl implements DeveloperService {
         String email = createDeveloperRequestDTO.getEmail();
         String phoneNumber = createDeveloperRequestDTO.getPhoneNumber();
 
-        if (developerRepository.existsByEmailOrPhoneNumber(email, phoneNumber)) {
-            throw new ConflictException("A developer with the given email or phone number already exists");
+        Optional<Developer> developerSearchByEmail = developerRepository.findByEmail(email);
+        if (developerSearchByEmail.isPresent()) {
+            throw new DuplicateResourceException("Developer", "email", email);
+        }
+
+        Optional<Developer> developerSearchByPhoneNumber = developerRepository.findByPhoneNumber(phoneNumber);
+        if (developerSearchByPhoneNumber.isPresent()) {
+            throw new DuplicateResourceException("Developer", "phoneNumber", phoneNumber);
         }
 
         List<Skill> skills = resolveSkillsByIds(createDeveloperRequestDTO.getSkillIds());
@@ -193,10 +223,10 @@ public class DeveloperServiceImpl implements DeveloperService {
 
     private void validateUniqueContactForUpdate(Long developerId, String email, String phoneNumber) {
         if (email != null && developerRepository.existsByEmailAndDeveloperIdNot(email, developerId)) {
-            throw new ConflictException("Another developer is already registered with email: " + email);
+            throw new DuplicateResourceException("Developer", "email", email);
         }
         if (phoneNumber != null && developerRepository.existsByPhoneNumberAndDeveloperIdNot(phoneNumber, developerId)) {
-            throw new ConflictException("Another developer is already registered with phone number: " + phoneNumber);
+            throw new DuplicateResourceException("Developer", "phoneNumber", phoneNumber);
         }
     }
 

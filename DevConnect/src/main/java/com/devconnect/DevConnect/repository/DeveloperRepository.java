@@ -36,6 +36,11 @@ public interface DeveloperRepository extends JpaRepository<Developer, Long> {
     Optional<Developer> findByEmail(String email);
 
     /**
+     * Derived query: SELECT * FROM developers WHERE phone_number = ?
+     */
+    Optional<Developer> findByPhoneNumber(String phoneNumber);
+
+    /**
     * SELECT COUNT(*) FROM developers WHERE email = ? OR phone_number = ?
      */
     public boolean existsByEmailOrPhoneNumber(String email, String phoneNumber);

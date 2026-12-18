@@ -115,10 +115,43 @@ class DeveloperControllerIntegrationTest {
 
         mockMvc.perform(get("/api/v1/developers"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[*].id", hasItem((int) devId)));
+                .andExpect(jsonPath("$.content", isA(List.class)))
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(20))
+                .andExpect(jsonPath("$.totalElements", greaterThanOrEqualTo(1)))
+                .andExpect(jsonPath("$.totalPages", greaterThanOrEqualTo(1)))
+                .andExpect(jsonPath("$.first").value(true))
+                .andExpect(jsonPath("$.empty").value(false));
+
+        mockMvc.perform(get("/api/v1/developers")
+                        .param("page", "0")
+                        .param("size", "5")
+                        .param("sortBy", "developerId")
+                        .param("order", "desc"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[*].id", hasItem((int) devId)))
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(5));
+
+        mockMvc.perform(get("/api/v1/developers").param("page", "-1"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Bad Request"))
+                .andExpect(jsonPath("$.path").value("/api/v1/developers"))
+                .andExpect(jsonPath("$.timestamp").isNotEmpty());
+
+        mockMvc.perform(get("/api/v1/developers").param("sortBy", "unknownField"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.path").value("/api/v1/developers"));
 
         mockMvc.perform(get("/api/v1/developers/{id}", 99999999L))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.error").value("Not Found"))
+                .andExpect(jsonPath("$.message", containsString("99999999")))
+                .andExpect(jsonPath("$.path").value("/api/v1/developers/99999999"))
+                .andExpect(jsonPath("$.timestamp").isNotEmpty());
     }
 
     @Test
@@ -139,7 +172,11 @@ class DeveloperControllerIntegrationTest {
         mockMvc.perform(post("/api/v1/developers")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(dupEmailPayload))
-                .andExpect(status().isConflict());
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.error").value("Conflict"))
+                .andExpect(jsonPath("$.message", containsString(email)))
+                .andExpect(jsonPath("$.path").value("/api/v1/developers"));
 
         String dupPhonePayload = String.format("""
                 {
@@ -153,7 +190,28 @@ class DeveloperControllerIntegrationTest {
         mockMvc.perform(post("/api/v1/developers")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(dupPhonePayload))
-                .andExpect(status().isConflict());
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.message", containsString(phone)));
+
+        mockMvc.perform(post("/api/v1/developers")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "name": "A",
+                                  "email": "invalid-email",
+                                  "phoneNumber": "123",
+                                  "bio": "",
+                                  "yearsOfExperience": -1
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.errors.name").isNotEmpty())
+                .andExpect(jsonPath("$.errors.email").isNotEmpty())
+                .andExpect(jsonPath("$.errors.phoneNumber").isNotEmpty())
+                .andExpect(jsonPath("$.errors.bio").isNotEmpty())
+                .andExpect(jsonPath("$.errors.yearsOfExperience").isNotEmpty());
 
         String invalidSkillPayload = String.format("""
                 {
@@ -409,6 +467,42 @@ class DeveloperControllerIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(patchBioOnly))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void listDevelopers_supportsPaginationAndSortingAcrossPages() throws Exception {
+        long olderId = createDeveloperViaApi("Page Old " + shortUid(), "page.old." + shortUid() + "@devconnect.test", uniquePhone(), List.of())
+                .get("id").asLong();
+        long newerId = createDeveloperViaApi("Page New " + shortUid(), "page.new." + shortUid() + "@devconnect.test", uniquePhone(), List.of())
+                .get("id").asLong();
+
+        mockMvc.perform(get("/api/v1/developers")
+                        .param("page", "0")
+                        .param("size", "1")
+                        .param("sortBy", "developerId")
+                        .param("order", "desc"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(1)))
+                .andExpect(jsonPath("$.content[0].id").value(newerId))
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(1))
+                .andExpect(jsonPath("$.totalElements", greaterThanOrEqualTo(2)))
+                .andExpect(jsonPath("$.totalPages", greaterThanOrEqualTo(2)))
+                .andExpect(jsonPath("$.first").value(true))
+                .andExpect(jsonPath("$.last").value(false))
+                .andExpect(jsonPath("$.empty").value(false));
+
+        mockMvc.perform(get("/api/v1/developers")
+                        .param("page", "1")
+                        .param("size", "1")
+                        .param("sortBy", "developerId")
+                        .param("order", "desc"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(1)))
+                .andExpect(jsonPath("$.content[0].id").value(olderId))
+                .andExpect(jsonPath("$.page").value(1))
+                .andExpect(jsonPath("$.size").value(1))
+                .andExpect(jsonPath("$.first").value(false));
     }
 
     private Skill createSkill(String name, String category) {
